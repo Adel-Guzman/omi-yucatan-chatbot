@@ -11,7 +11,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const MODEL_NAME = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL_NAME = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 if (!GEMINI_API_KEY) {
   console.error("Falta la variable de entorno GEMINI_API_KEY");
@@ -102,8 +102,7 @@ ${knowledgeText}
       contents: message,
       config: {
         systemInstruction,
-        temperature: 0.2,
-        maxOutputTokens: 450
+        maxOutputTokens: 600
       }
     });
 
