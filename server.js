@@ -5,6 +5,7 @@ import express from "express";
 import cors from "cors";
 import { GoogleGenAI } from "@google/genai";
 
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -194,11 +195,18 @@ app.post("/chat", rateLimit, async (req, res) => {
     }
 
     const message = rawMessage.trim().slice(0, 500);
+    const normalized = message.toLowerCase().replace(/[.!?¿¡]+$/g, "").trim();
     const isIdentityQuery = /^(qui[eé]n eres|qui[eé]n es usted|qui[eé]n sos|qu[eé] eres|qu[eé] haces|para qu[eé] sirves)[!.?\s]*$/i.test(message);
 
     if (isIdentityQuery) {
       return res.json({
         reply: `${WELCOME_MESSAGE} Puedo ayudarte con información sobre la convocatoria, categorías, fechas, entrenamiento, resultados, el Salón de la Fama y contacto oficial de OMI Yucatán (https://omiyuc.org/ o omiyuc2025@gmail.com).`
+      });
+    }
+
+    if (/^(hola[!,.\s]+)?(tengo una duda|tengo dudas|tengo una pregunta|donde vamos|a donde vamos|qu[eé] onda|me quiero|te quiero)$/i.test(normalized) || normalized.length <= 2) {
+      return res.json({
+        reply: "Con gusto te ayudo. Dime qué duda o tema de OMI Yucatán quieres consultar (convocatoria, categorías, fechas, entrenamiento, resultados, Salón de la Fama o contacto) y lo revisamos."
       });
     }
 
@@ -216,7 +224,7 @@ REGLAS DE FUENTES Y PRECISIÓN:
 4. No inventes fechas, sedes, puntuaciones ni reglas que no estén en el texto. Si no tienes el dato, indícalo claramente y dirige a omiyuc2025@gmail.com o a las secciones oficiales de omiyuc.org.
 
 REGLAS DE FORMATO (MUY IMPORTANTE):
-- Escribe en texto limpio y plano, SIN usar asteriscos de negrita (**texto**) ni comillas invertidas (` + "`" + `).
+- Escribe en texto limpio y plano, SIN usar asteriscos de negrita (**texto**) ni comillas invertidas.
 - Escribe las direcciones web y correos completos directamente en texto plano (por ejemplo https://omiyuc.org/ o omiyuc2025@gmail.com), sin sintaxis de enlace con corchetes.
 
 ${knowledgeContext}
@@ -227,7 +235,7 @@ ${knowledgeContext}
       contents: message,
       config: {
         systemInstruction,
-        maxOutputTokens: 600
+        maxOutputTokens: 1024
       }
     });
 
@@ -245,7 +253,7 @@ ${knowledgeContext}
 
     const reply =
       cleanedText ||
-      "No pude generar una respuesta en este momento. Escríbenos a omiyuc2025@gmail.com.";
+      "Dime qué información necesitas sobre OMI Yucatán (convocatoria, categorías, fechas, entrenamiento, resultados, Salón de la Fama o contacto) y con gusto te ayudo. También puedes revisar https://omiyuc.org/ o escribir a omiyuc2025@gmail.com.";
     return res.json({ reply });
   } catch (error) {
     console.error("Error en /chat:", error);
