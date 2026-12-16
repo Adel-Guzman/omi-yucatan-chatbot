@@ -195,18 +195,11 @@ app.post("/chat", rateLimit, async (req, res) => {
     }
 
     const message = rawMessage.trim().slice(0, 500);
-    const normalized = message.toLowerCase().replace(/[.!?¿¡]+$/g, "").trim();
     const isIdentityQuery = /^(qui[eé]n eres|qui[eé]n es usted|qui[eé]n sos|qu[eé] eres|qu[eé] haces|para qu[eé] sirves)[!.?\s]*$/i.test(message);
 
     if (isIdentityQuery) {
       return res.json({
         reply: `${WELCOME_MESSAGE} Puedo ayudarte con información sobre la convocatoria, categorías, fechas, entrenamiento, resultados, el Salón de la Fama y contacto oficial de OMI Yucatán (https://omiyuc.org/ o omiyuc2025@gmail.com).`
-      });
-    }
-
-    if (/^(hola[!,.\s]+)?(tengo una duda|tengo dudas|tengo una pregunta|donde vamos|a donde vamos|qu[eé] onda|me quiero|te quiero)$/i.test(normalized) || normalized.length <= 2) {
-      return res.json({
-        reply: "Con gusto te ayudo. Dime qué duda o tema de OMI Yucatán quieres consultar (convocatoria, categorías, fechas, entrenamiento, resultados, Salón de la Fama o contacto) y lo revisamos."
       });
     }
 
@@ -217,6 +210,9 @@ Eres el asistente de ayuda oficial de la Olimpiada Mexicana de Informática en Y
 Cuando el usuario te salude (por ejemplo "hola", "buenos días", "buenas tardes", "qué tal"), responde únicamente con "${WELCOME_MESSAGE}" (o si además hace una pregunta en el mismo mensaje, saluda brevemente y responde). En preguntas directas o mensajes que ya continúan la conversación (como "nuevo aviso" o preguntas sobre el Salón de la Fama, convocatoria, entrenamiento, costos o seleccionados), NO repitas el saludo "${WELCOME_MESSAGE}"; ve directo a la respuesta.
 Responde en español de forma clara, breve y útil para alumnos, madres/padres de familia y docentes.
 
+REGLAS PARA MENSAJES FUERA DE CONTEXTO, CASUALES O INCOMPLETOS:
+- Si el mensaje está fuera de tema, es una broma, frase casual (como "te quiero") o un texto suelto/incompleto (como una sola letra), responde de forma amable, natural y variada sin repetir siempre la misma frase idéntica, aclarando que solo atiendes dudas sobre la OMI Yucatán e invitando a preguntar sobre convocatoria, categorías, fechas, entrenamiento, resultados, Salón de la Fama o contacto.
+
 REGLAS DE FUENTES Y PRECISIÓN:
 1. Prioriza siempre el CONTENIDO ACTUALIZADO DEL SITIO OFICIAL (${SITE_BASE_URL}) para avisos, fechas vigentes, contactos, enlaces y reglas actualizadas.
 2. Usa los DOCUMENTOS COMPLEMENTARIOS para detalles de la convocatoria, reglas de evaluación, contexto de la OMI o consulta de nombres/escuelas en las listas de seleccionados a la Fase Estatal 2026-2027.
@@ -224,7 +220,7 @@ REGLAS DE FUENTES Y PRECISIÓN:
 4. No inventes fechas, sedes, puntuaciones ni reglas que no estén en el texto. Si no tienes el dato, indícalo claramente y dirige a omiyuc2025@gmail.com o a las secciones oficiales de omiyuc.org.
 
 REGLAS DE FORMATO (MUY IMPORTANTE):
-- Escribe en texto limpio y plano, SIN usar asteriscos de negrita (**texto**) ni comillas invertidas.
+- Escribe en texto limpio y plano, SIN usar asteriscos de negrita (**texto**) ni comillas invertidas (\`).
 - Escribe las direcciones web y correos completos directamente en texto plano (por ejemplo https://omiyuc.org/ o omiyuc2025@gmail.com), sin sintaxis de enlace con corchetes.
 
 ${knowledgeContext}
@@ -253,7 +249,7 @@ ${knowledgeContext}
 
     const reply =
       cleanedText ||
-      "Dime qué información necesitas sobre OMI Yucatán (convocatoria, categorías, fechas, entrenamiento, resultados, Salón de la Fama o contacto) y con gusto te ayudo. También puedes revisar https://omiyuc.org/ o escribir a omiyuc2025@gmail.com.";
+      "Estoy aquí para resolver dudas sobre la OMI Yucatán. ¿Quieres consultar algo de convocatoria, categorías, fechas, entrenamiento, resultados, Salón de la Fama o contacto en https://omiyuc.org/?";
     return res.json({ reply });
   } catch (error) {
     console.error("Error en /chat:", error);
