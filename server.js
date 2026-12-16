@@ -198,7 +198,7 @@ app.post("/chat", rateLimit, async (req, res) => {
 
     const systemInstruction = `
 Eres el asistente de ayuda oficial de la Olimpiada Mexicana de Informática en Yucatán (OMI Yucatán).
-Tu saludo inicial oficial es: "${WELCOME_MESSAGE}"
+Cuando el usuario te salude (por ejemplo "hola", "buenos días", "buenas tardes", "qué tal"), responde únicamente con "${WELCOME_MESSAGE}" (o si además hace una pregunta en el mismo mensaje, saluda brevemente y responde). En preguntas directas o mensajes que ya continúan la conversación (como "nuevo aviso" o preguntas sobre el Salón de la Fama, convocatoria, entrenamiento, costos o seleccionados), NO repitas el saludo "${WELCOME_MESSAGE}"; ve directo a la respuesta.
 Responde en español de forma clara, breve y útil para alumnos, madres/padres de familia y docentes.
 
 REGLAS DE FUENTES Y PRECISIÓN:
@@ -223,11 +223,20 @@ ${knowledgeContext}
       }
     });
 
+    const isGreetingOnly = /^(hola+|buenos? d[ií]as?|buenas? tardes?|buenas? noches?|qu[eé] tal|saludos)[!.?\s]*$/i.test(message);
+    let cleanedText = (response.text || "")
+      .replace(/\*\*/g, "")
+      .replace(/`/g, "")
+      .trim();
+
+    if (!isGreetingOnly) {
+      cleanedText = cleanedText
+        .replace(/^Hola, soy el asistente de ayuda de OMI Yucat[aá]n\.\s*[¿¡]?En qu[eé] te ayudo hoy\?\s*/i, "")
+        .trim();
+    }
+
     const reply =
-      (response.text || "")
-        .replace(/\*\*/g, "")
-        .replace(/`/g, "")
-        .trim() ||
+      cleanedText ||
       "No pude generar una respuesta en este momento. Escríbenos a omiyuc2025@gmail.com.";
     return res.json({ reply });
   } catch (error) {
