@@ -84,7 +84,7 @@ async function refreshWebsiteCache() {
     const url = `${SITE_BASE_URL.replace(/\/$/, "")}/${page}`;
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 8000);
+      const timeout = setTimeout(() => controller.abort(), 15000);
       const res = await fetch(url, {
         signal: controller.signal,
         headers: { "User-Agent": "OMI-Yucatan-Chatbot/1.0" }
