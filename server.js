@@ -216,7 +216,7 @@ REGLAS DE FUENTES Y PRECISIÓN:
 4. No inventes fechas, sedes, puntuaciones ni reglas que no estén en el texto. Si no tienes el dato, indícalo claramente y dirige a omiyuc2025@gmail.com o a las secciones oficiales de omiyuc.org.
 
 REGLAS DE FORMATO (MUY IMPORTANTE):
-- Escribe en texto limpio y plano, SIN usar asteriscos de negrita (**texto**) ni comillas invertidas (\`).
+- Escribe en texto limpio y plano, SIN usar asteriscos de negrita (**texto**) ni comillas invertidas (` + "`" + `).
 - Escribe las direcciones web y correos completos directamente en texto plano (por ejemplo https://omiyuc.org/ o omiyuc2025@gmail.com), sin sintaxis de enlace con corchetes.
 
 ${knowledgeContext}
@@ -227,7 +227,7 @@ ${knowledgeContext}
       contents: message,
       config: {
         systemInstruction,
-        maxOutputTokens: 1024
+        maxOutputTokens: 600
       }
     });
 
@@ -245,7 +245,7 @@ ${knowledgeContext}
 
     const reply =
       cleanedText ||
-      "Hola, soy el asistente de ayuda de OMI Yucatán. ¿En qué tema de la olimpiada te puedo ayudar? Puedes preguntarme sobre convocatoria, categorías, fechas, entrenamiento, resultados, Salón de la Fama o contacto en https://omiyuc.org/.";
+      "No pude generar una respuesta en este momento. Escríbenos a omiyuc2025@gmail.com.";
     return res.json({ reply });
   } catch (error) {
     console.error("Error en /chat:", error);
@@ -260,4 +260,3 @@ app.listen(PORT, async () => {
   await refreshWebsiteCache();
   setInterval(refreshWebsiteCache, REFRESH_INTERVAL_MS);
 });
-``` [file-tag: code-generated-file-545d4786-3e45-42b6-9258-696a10c69856]
