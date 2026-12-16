@@ -194,6 +194,14 @@ app.post("/chat", rateLimit, async (req, res) => {
     }
 
     const message = rawMessage.trim().slice(0, 500);
+    const isIdentityQuery = /^(qui[eé]n eres|qui[eé]n es usted|qui[eé]n sos|qu[eé] eres|qu[eé] haces|para qu[eé] sirves)[!.?\s]*$/i.test(message);
+
+    if (isIdentityQuery) {
+      return res.json({
+        reply: `${WELCOME_MESSAGE} Puedo ayudarte con información sobre la convocatoria, categorías, fechas, entrenamiento, resultados, el Salón de la Fama y contacto oficial de OMI Yucatán (https://omiyuc.org/ o omiyuc2025@gmail.com).`
+      });
+    }
+
     const knowledgeContext = getKnowledgeContext();
 
     const systemInstruction = `
