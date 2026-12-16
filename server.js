@@ -11,7 +11,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const MODEL_NAME = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
+const MODEL_NAME = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const SITE_BASE_URL = process.env.SITE_BASE_URL || "https://omiyuc.org";
 const REFRESH_INTERVAL_MS = Number(process.env.REFRESH_INTERVAL_MS) || 30 * 60 * 1000;
 const WELCOME_MESSAGE = "Hola, soy el asistente de ayuda de OMI Yucatán. ¿En qué te ayudo hoy?";
@@ -194,20 +194,6 @@ app.post("/chat", rateLimit, async (req, res) => {
     }
 
     const message = rawMessage.trim().slice(0, 500);
-    const normalized = message.toLowerCase().replace(/[.!?¿¡]+$/g, "").trim();
-
-    if (/^(a|e|i|o|u|de|el|la|los|las|un|una|y|o|en|por|para|que|qué|como|cómo|donde|dónde|cuando|cuándo|ok|va|si|sí|no|hmm|mmm|eh|ah|aja|ajá)[a-zA-ZáéíóúÁÉÍÓÚñÑ]*$/.test(normalized) && normalized.length <= 3) {
-      return res.json({
-        reply: "Parece que enviaste una palabra o letra suelta. Escribe tu pregunta sobre OMI Yucatán (convocatoria, categorías, fechas, entrenamiento, resultados, Salón de la Fama o contacto) y con gusto te ayudo."
-      });
-    }
-
-    if (/^(me quiero|te quiero)$/i.test(normalized)) {
-      return res.json({
-        reply: "Soy el asistente de ayuda de OMI Yucatán. ¿En qué tema de la olimpiada te puedo ayudar hoy? Puedes preguntarme por convocatoria, categorías, entrenamiento, resultados o contacto en https://omiyuc.org/."
-      });
-    }
-
     const isIdentityQuery = /^(qui[eé]n eres|qui[eé]n es usted|qui[eé]n sos|qu[eé] eres|qu[eé] haces|para qu[eé] sirves)[!.?\s]*$/i.test(message);
 
     if (isIdentityQuery) {
@@ -230,7 +216,7 @@ REGLAS DE FUENTES Y PRECISIÓN:
 4. No inventes fechas, sedes, puntuaciones ni reglas que no estén en el texto. Si no tienes el dato, indícalo claramente y dirige a omiyuc2025@gmail.com o a las secciones oficiales de omiyuc.org.
 
 REGLAS DE FORMATO (MUY IMPORTANTE):
-- Escribe en texto limpio y plano, SIN usar asteriscos de negrita (**texto**) ni comillas invertidas (`).
+- Escribe en texto limpio y plano, SIN usar asteriscos de negrita (**texto**) ni comillas invertidas (\`).
 - Escribe las direcciones web y correos completos directamente en texto plano (por ejemplo https://omiyuc.org/ o omiyuc2025@gmail.com), sin sintaxis de enlace con corchetes.
 
 ${knowledgeContext}
@@ -245,18 +231,8 @@ ${knowledgeContext}
       }
     });
 
-    const rawText = response.text || "";
-    if (!rawText.trim()) {
-      console.warn("[chat] Respuesta vacía del modelo:", JSON.stringify({
-        model: MODEL_NAME,
-        message,
-        finishReason: response.candidates?.[0]?.finishReason,
-        promptFeedback: response.promptFeedback
-      }));
-    }
-
     const isGreetingOnly = /^(hola+|buenos? d[ií]as?|buenas? tardes?|buenas? noches?|qu[eé] tal|saludos)[!.?\s]*$/i.test(message);
-    let cleanedText = rawText
+    let cleanedText = (response.text || "")
       .replace(/\*\*/g, "")
       .replace(/`/g, "")
       .trim();
@@ -284,3 +260,4 @@ app.listen(PORT, async () => {
   await refreshWebsiteCache();
   setInterval(refreshWebsiteCache, REFRESH_INTERVAL_MS);
 });
+``` [file-tag: code-generated-file-545d4786-3e45-42b6-9258-696a10c69856]
