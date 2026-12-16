@@ -129,7 +129,8 @@ const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
 const allowedOrigins = [
   "https://omiyuc.org",
-  "https://www.omiyuc.org"
+  "https://www.omiyuc.org",
+  "https://adel-guzman.github.io"
 ];
 
 app.use(
